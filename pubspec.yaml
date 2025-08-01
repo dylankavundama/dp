@@ -1,0 +1,72 @@
+name: dp # C'est le nom de votre projet. Assurez-vous qu'il correspond au nom de votre dossier de projet.
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0' # Recommandé: Utiliser une plage de versions pour le SDK Flutter.
+                      # Votre version actuelle '^3.7.2' est valide, mais une plage plus large est souvent mieux.
+                      # J'ai mis `>=3.0.0 <4.0.0` comme un exemple plus flexible.
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.2.0
+  onesignal_flutter: ^5.0.0 # Ajoutez cette ligne pour OneSignal
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.19.0 # <<< CORRECTION MAJEURE ICI : Il manquait la version de intl.
+                # C'est crucial pour la génération des localisations.
+  provider: ^6.0.5
+  lottie: ^2.7.0
+  shimmer :
+  google_generative_ai :
+  flutter_tts :
+  audioplayers :
+  url_launcher:
+  share_plus: ^9.0.0 # Utilisez la dernière version stable
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0 # Recommandé: Utilisez la version la plus récente des lints (actuellement 2.x.x)
+                        # au lieu de ^5.0.0 si elle n'est pas encore stable ou supportée.
+                        # ^5.0.0 pourrait ne pas exister ou causer des problèmes si elle n'est pas stable.
+
+flutter:
+  uses-material-design: true
+  generate: true # Très bien ! Cette ligne est essentielle pour que flutter gen-l10n fonctionne automatiquement
+                 # avec `flutter run` ou `flutter build`.
+
+  # Pour ajouter des ressources (assets) à votre application, ajoutez une section assets, comme ceci :
+  assets:
+    - assets/ # Très bien ! Cela inclut tous les fichiers dans le dossier 'assets/'.
+              # Assurez-vous que ce dossier existe à la racine de votre projet
+              # et contient vos animations Lottie et images d'onboarding.
+
+  # Une ressource d'image peut faire référence à une ou plusieurs "variantes" spécifiques à la résolution, voir
+  # https://flutter.dev/to/resolution-aware-images
+
+  # Pour plus de détails sur l'ajout de ressources à partir de dépendances de paquets, voir
+  # https://flutter.dev/to/asset-from-package
+
+  # Pour ajouter des polices personnalisées à votre application, ajoutez une section fonts ici,
+  # dans cette section "flutter". Chaque entrée dans cette liste doit avoir une
+  # clé "family" avec le nom de la famille de polices, et une clé "fonts" avec une
+  # liste donnant la ressource et d'autres descripteurs pour la police. Par
+  # exemple:
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+  #
+  # Pour plus de détails sur les polices à partir des dépendances de paquets,
+  # voir https://flutter.dev/to/font-from-package

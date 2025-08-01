@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "247795618960",
+    "project_id": "pensee-a6604",
+    "storage_bucket": "pensee-a6604.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:247795618960:android:67d5b1c2380430e2167415",
+        "android_client_info": {
+          "package_name": "com.divine.nxt"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCU7918bIwtgR003d7XgoMVGan0OQFW8Og"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
