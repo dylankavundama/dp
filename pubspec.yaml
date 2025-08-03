@@ -1,7 +1,7 @@
 name: dp # C'est le nom de votre projet. Assurez-vous qu'il correspond au nom de votre dossier de projet.
 description: "A new Flutter project."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0' # Recommandé: Utiliser une plage de versions pour le SDK Flutter.
@@ -14,6 +14,7 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.2.0
+  in_app_purchase: ^3.1.13
   onesignal_flutter: ^5.0.0 # Ajoutez cette ligne pour OneSignal
   flutter_localizations:
     sdk: flutter

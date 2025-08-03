@@ -2,8 +2,6 @@
 import 'package:dp/model/library_item.dart';
 import 'package:dp/screens/audio.dart';
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart'; // Pour ouvrir les liens de téléchargement
 
 class LibraryScreen extends StatefulWidget {
   final String languageCode;
@@ -21,168 +19,157 @@ class _LibraryScreenState extends State<LibraryScreen> {
   // Liste complète de tous les éléments de la bibliothèque avec leurs données localisées
   // et les chemins audio associés.
   final List<LibraryItem> _allLibraryItems = [
-    // Items disponibles en anglais et en français (3 éléments)
-    LibraryItem(
-      titles: {
-        'en': 'War Thunder Mobile',
-        'fr': 'War Thunder Mobile',
-      },
-      developer: 'GAIJIN NETWORK LTD',
-      imagePath:
-          'https://images.pexels.com/photos/442576/pexels-photo-442576.jpeg',
-      descriptions: {
-        'en':
-            'War Thunder Mobile is a new combat game where you participate in battles on legendary vehicles. Take control of planes, tanks, and warships in epic battles.',
-        'fr':
-            'War Thunder Mobile est un nouveau jeu de combat où vous participez à des batailles sur des véhicules légendaires. Prenez le contrôle d\'avions, de chars et de navires de guerre dans des combats épiques.',
-      },
-      lastUpdated: " ",
-      downloadLink:
-          'https://play.google.com/store/apps/details?id=com.gaijinent.wtm',
-      supportedLanguages: ['en', 'fr'],
-      audioPath:
-          'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', // Exemple de fichier audio
-    ),
-    LibraryItem(
-      titles: {
-        'en': 'Cryptomania - Trading Simulator',
-        'fr': 'Cryptomania - Simulateur de Trading',
-      },
-      developer: 'Edusystems OU',
-      imagePath:
-          'https://images.pexels.com/photos/1670977/pexels-photo-1670977.jpeg',
-      descriptions: {
-        'en':
-            'Learn to trade cryptocurrencies with this realistic simulator. No real money is involved, making it perfect for risk-free practice.',
-        'fr':
-            'Apprenez à trader les crypto-monnaies avec ce simulateur réaliste. Aucune somme d\'argent réelle n\'est impliquée, ce qui le rend parfait pour la pratique sans risque.',
-      },
-      lastUpdated: " ",
-      downloadLink:
-          'https://play.google.com/store/apps/details?id=com.cryptomania.trading',
-      supportedLanguages: ['en', 'fr'],
-      audioPath:
-          'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', // Exemple de fichier audio
-    ),
-    LibraryItem(
-      titles: {
-        'en': 'Last Day on Earth: Survival',
-        'fr': 'Last Day on Earth: Survie',
-      },
-      developer: 'Kefir!',
-      imagePath:
-          'https://images.pexels.com/photos/194511/pexels-photo-194511.jpeg',
-      descriptions: {
-        'en':
-            'Survive in a post-apocalyptic world filled with zombies and dangers. Craft, build your shelter, and fight for your life.',
-        'fr':
-            'Survivez dans un monde post-apocalyptique rempli de zombies et de dangers. Fabriquez, construisez votre abri et combattez pour votre vie.',
-      },
-      lastUpdated: " ",
-      successes: '0/5',
-      downloadLink:
-          'https://play.google.com/store/apps/details?id=com.kefirgames.dayr',
-      supportedLanguages: ['en', 'fr'],
-      audioPath:
-          'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', // Exemple de fichier audio
-    ),
-
     // Items disponibles uniquement en anglais (3 éléments)
+
+ 
+
+
     LibraryItem(
       titles: {
-        'en': 'Modern Combat 5: Mobile FPS (English Only)',
+        'en': 'You_re Going To Make It)',
       },
-      developer: 'Gameloft SE',
       imagePath:
-          'https://images.pexels.com/photos/371924/pexels-photo-371924.jpeg',
-      descriptions: {
-        'en':
-            'Experience immersive FPS with high-quality graphics and intense multiplayer battles. Join squads and dominate the battlefield.',
-      },
-      lastUpdated: " ",
-      successes: '0/54',
-      downloadLink:
-          'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftM5HM',
+          'https://img.freepik.com/vecteurs-libre/heureux-jeune-couple-s-amusant-fille-mec-dansant-fete-celebrant-illustration-plate-bonnes-nouvelles_74855-10820.jpg?semt=ais_hybrid&w=740',
       supportedLanguages: ['en'],
       audioPath:
-          'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', // Exemple de fichier audio
-    ),
-    LibraryItem(
-      titles: {
-        'en': 'Dragon City: Mobile Adventure (English Only)',
-      },
-      developer: 'Socialpoint',
-      imagePath:
-          'https://images.pexels.com/photos/707837/pexels-photo-707837.jpeg',
-      descriptions: {
-        'en':
-            'Raise and train your dragons, build a floating city, and battle opponents in epic battles to become the dragon master.',
-      },
-      lastUpdated: " ",
-      successes: '0/20',
-      downloadLink:
-          'https://play.google.com/store/apps/details?id=es.socialpoint.DragonCity',
-      supportedLanguages: ['en'],
-      audioPath:
-          'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3', // Exemple de fichier audio
-    ),
-    LibraryItem(
-      titles: {
-        'en': 'Football Rivals: Online Game (English Only)',
-      },
-      developer: 'Green Horse Games',
-      imagePath:
-          'https://images.pexels.com/photos/2708981/pexels-photo-2708981.jpeg',
-      descriptions: {
-        'en':
-            'Compete against players worldwide in this exciting online football game. Build your team, train your players, and lead them to victory.',
-      },
-      lastUpdated: " ",
-      successes: '0/8',
-      downloadLink:
-          'https://play.google.com/store/apps/details?id=com.football.rivals',
-      supportedLanguages: ['en'],
-      audioPath:
-          'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3', // Exemple de fichier audio
+          'https://winnercompany.net/audio/en/You_re Going To Make It - Christian Inspirational _ Motivational Video(MP3_160K).mp3', // Exemple de fichier audio
     ),
 
-    // Items disponibles uniquement en français (2 éléments)
     LibraryItem(
       titles: {
-        'fr': 'Sniper Fury: Jeu de Tir FPS (Français Seulement)',
+        'en': 'Rise Up In Faith',
       },
-      developer: 'Gameloft SE',
+
       imagePath:
-          'https://images.pexels.com/photos/9859348/pexels-photo-9859348.jpeg',
-      descriptions: {
-        'fr':
-            'Devenez le tireur d\'élite ultime dans ce jeu de tir intense. Accomplissez des missions, éliminez des cibles et améliorez votre arsenal.',
-      },
-      lastUpdated: " ",
-      successes: '0/73',
-      downloadLink:
-          'https://play.google.com/store/apps/details?id=com.gameloft.android.ANMP.GloftFHM',
-      supportedLanguages: ['fr'],
+          'https://img.freepik.com/free-photo/rear-view-back-young-asian-hiking-woman-standing-riseup-hands-with-happy-trail-nature-forest-copy-space_1150-57142.jpg?semt=ais_hybrid&w=740&q=80',
+
+      supportedLanguages: ['en'],
       audioPath:
-          'https://abceebosjkksjvppxbty.supabase.co/storage/v1/object/public/videos//BUGA.mp3', // Exemple de fichier audio
+          'http://winnercompany.net/audio/en/RISE UP IN FAITH ᴴᴰ _ Christian Motivation(MP3_160K).mp3', // Exemple de fichier audio
     ),
     LibraryItem(
       titles: {
-        'fr': 'Assoluto Racing (Français Seulement)',
+        'en': 'Keep Your Faith',
       },
-      developer: 'Infinity Vector LLC',
+
       imagePath:
-          'https://images.pexels.com/photos/123335/pexels-photo-123335.jpeg',
-      descriptions: {
-        'fr':
-            'Découvrez une physique de course réaliste et des graphismes époustouflants. Collectionnez et personnalisez des voitures de haute performance dans ce simulateur de course.',
+          'https://img.freepik.com/free-photo/silhouette-handsome-asian-man-praying_1150-861.jpg?semt=ais_hybrid&w=740&q=80',
+
+      supportedLanguages: ['en'],
+      audioPath:
+          'http://winnercompany.net/audio/en/Keep Your Faith - Best Motivational Speech(MP3_160K).mp3', // Exemple de fichier audio
+    ),
+
+    LibraryItem(
+      titles: {
+        'en': 'God uses hard times to make us Do Hard Things',
       },
-      lastUpdated: " ",
-      downloadLink:
-          'https://play.google.com/store/apps/apps/details?id=com.infinityvector.assolutoracing',
+
+      imagePath:
+          'https://img.freepik.com/vector-premium/papeleo-oficina-trabajador-oficina-pila-documentos-concepto-hombre-trabajo-oficina-estres-exceso-trabajo-burocracia-exceso-trabajo_87946-4142.jpg?semt=ais_hybrid&w=740',
+
+      supportedLanguages: ['en'],
+      audioPath:
+          'http://winnercompany.net/audio/en/GOD USES HARD TIMES TO MAKE US _ Do Hard Things - Inspirational _ Motivational Video(MP3_160K).mp3', // Exemple de fichier audio
+    ),
+
+    LibraryItem(
+      titles: {
+        'en': 'Don_t be defeated God Is Greate',
+      },
+
+      imagePath:
+          'https://christian-faith.com/wp-content/uploads/2007/02/eb32b00c2bf1073ecd0b470de7444e90fe76e7d111b0194395f8c9_640_God-is-light.jpg',
+
+      supportedLanguages: ['en'],
+      audioPath:
+          'http://winnercompany.net/audio/en/DON_T BE DEFEATED _ God Is Greater - Inspirational _ Motivational Video(MP3_160K).mp3', // Exemple de fichier audio
+    ),
+    // ------------------Items disponibles uniquement en français---------------
+    LibraryItem(
+      titles: {
+        'fr': "Et si la montagne c_était toi ",
+      },
+      imagePath:
+          'https://img.freepik.com/vecteurs-libre/silhouette-chaine-montagnes-design-plat_23-2150491868.jpg?semt=ais_hybrid&w=740&q=80',
       supportedLanguages: ['fr'],
       audioPath:
-          'https://abceebosjkksjvppxbty.supabase.co/storage/v1/object/public/videos//Alakini.m4a', // Exemple de fichier audio
+          'https://winnercompany.net/audio/Et si la montagne c_était toi _(MP3_160K).mp3', // Exemple de fichier audio
+    ),
+    LibraryItem(
+      titles: {
+        'fr': "Comment résister aux mauvaises pensées ",
+      },
+      imagePath:
+          'https://img.freepik.com/photos-gratuite/homme-affaires-crise_1098-16374.jpg?semt=ais_hybrid&w=740',
+      supportedLanguages: ['fr'],
+      audioPath:
+          'https://winnercompany.net/audio/a.mp3', // Exemple de fichier audio
+    ),
+    LibraryItem(
+      titles: {
+        'fr': "Ta victoire est proche",
+      },
+      imagePath:
+          'https://i.pinimg.com/736x/a6/14/17/a61417f8f8e4b0a004c5b20b05e821f3.jpg',
+      supportedLanguages: ['fr'],
+      audioPath:
+          'https://winnercompany.net/audio/Ta victoire est proche - Motivation chrétienne(MP3_160K).mp3', // Exemple de fichier audio
+    ),
+
+    LibraryItem(
+      titles: {
+        'fr': "Passer du temps avec Dieu",
+      },
+      imagePath:
+          'https://img.freepik.com/photos-gratuite/jeune-femme-train-prier_23-2150755529.jpg?semt=ais_hybrid&w=740&q=80',
+      supportedLanguages: ['fr'],
+      audioPath:
+          'https://winnercompany.net/audio/Passer du temps avec Dieu _saintesprit _pasteurejo _jesus jesus(MP3_160K).mp3', // Exemple de fichier audio
+    ),
+
+    LibraryItem(
+      titles: {
+        'fr': "Réveille-toi",
+      },
+      imagePath:
+          'https://img.freepik.com/photos-gratuite/main-homme-eteint-reveil-se-reveiller-matin_1150-2901.jpg',
+      supportedLanguages: ['fr'],
+      audioPath:
+          'https://winnercompany.net/audio/MOTIVATION CHRÉTIENNE _ RÉVEILLE TOI __(MP3_160K).mp3', // Exemple de fichier audio
+    ),
+
+    LibraryItem(
+      titles: {
+        'fr': "Voici comment prier christ _seigneur",
+      },
+      imagePath:
+          'https://img.freepik.com/photos-gratuite/gros-plan-jesus-priant_23-2150896395.jpg?semt=ais_items_boosted&w=740',
+      supportedLanguages: ['fr'],
+      audioPath:
+          'https://winnercompany.net/audio/Voici_ comment prier _ _christ _seigneur _dieu _jesus _film _evangile(MP3_160K).mp3', // Exemple de fichier audio
+    ),
+
+    LibraryItem(
+      titles: {
+        'fr': "Ma parole et vie éternelle",
+      },
+      imagePath:
+          'https://img.freepik.com/photos-gratuite/homme-lit-bible-mains-homme-bible-gros-plan_169016-62462.jpg?semt=ais_hybrid&w=740&q=80',
+      supportedLanguages: ['fr'],
+      audioPath:
+          'https://winnercompany.net/audio/Ma parole et vie éternelle _évangile _jesus _film _religion ￼(MP3_160K).mp3', // Exemple de fichier audio
+    ),
+
+    LibraryItem(
+      titles: {
+        'fr': "Les 3 façons dont les démons rentrent",
+      },
+      imagePath:
+          'https://img.freepik.com/photos-gratuite/representation-entite-demoniaque-dans-ombre_23-2151010050.jpg',
+      supportedLanguages: ['fr'],
+      audioPath:
+          'https://winnercompany.net/audio/Les 3 façons dont les démons rentrent(MP3_160K).mp3', // Exemple de fichier audio
     ),
   ];
 
@@ -256,68 +243,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: 15),
-                Text(
-                  item.developer, // Le développeur n'est pas localisé dans ce modèle
-                  style: const TextStyle(color: Colors.grey, fontSize: 14),
+                const Text(
+                  'POOOO',
+                  style: TextStyle(color: Colors.grey, fontSize: 14),
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  item.getLocalizedDescription(
-                      widget.languageCode), // Affiche la description localisée
-                  style: const TextStyle(color: Colors.white70, fontSize: 16),
-                ),
                 const SizedBox(height: 10),
-                if (item.successes != null)
-                  Text(
-                    '${_localizedStrings['successes']} ${item.successes}', // Texte localisé
-                    style: const TextStyle(color: Colors.white70, fontSize: 14),
-                  ),
-                const SizedBox(height: 10),
-                Text(
-                  '${_localizedStrings['lastUpdated']} ${item.lastUpdated}', // Texte localisé
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
-                ),
                 const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: () async {
-                        if (item.downloadLink != null) {
-                          final Uri url = Uri.parse(item.downloadLink!);
-                          if (await canLaunchUrl(url)) {
-                            await launchUrl(url);
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                  content: Text(
-                                      '${_localizedStrings['couldNotLaunch']} ${item.downloadLink}')), // Texte localisé
-                            );
-                          }
-                        }
-                      },
-                      icon: const Icon(Icons.download),
-                      label:
-                          Text(_localizedStrings['download']), // Texte localisé
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        foregroundColor: Colors.white,
-                      ),
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        Share.share(
-                            '${item.getLocalizedTitle(widget.languageCode)}\n${item.getLocalizedDescription(widget.languageCode)}\n${item.downloadLink ?? ''}');
-                      },
-                      icon: const Icon(Icons.share),
-                      label: Text(_localizedStrings['share']), // Texte localisé
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                        foregroundColor: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
                 if (item.audioPath !=
                     null) // Affiche le bouton "Play Audio" si un chemin audio existe
                   Padding(
@@ -383,19 +315,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     // Utilise Image.network pour les URL
                     item.imagePath,
                     width: 60,
-                    height: 60,
+                    height: 100,
                     fit: BoxFit.cover,
                   ),
                 ),
                 title: Text(
-                  item.getLocalizedTitle(
-                      widget.languageCode), // Affiche le titre localisé
+                  item.getLocalizedTitle(widget.languageCode),
+                  maxLines: 2, // Affiche le titre localisé
                   style: const TextStyle(
                       color: Colors.white, fontWeight: FontWeight.bold),
                 ),
-                subtitle: Text(
-                  item.developer, // Le développeur n'est pas localisé dans ce modèle
-                  style: const TextStyle(color: Colors.grey),
+                subtitle: const Text(
+                  "", // Le développeur n'est pas localisé dans ce modèle
+                  style: TextStyle(color: Colors.grey),
                 ),
                 trailing:
                     const Icon(Icons.arrow_forward_ios, color: Colors.white),

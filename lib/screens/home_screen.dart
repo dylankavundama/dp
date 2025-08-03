@@ -4,10 +4,15 @@ import 'package:dp/screens/game_details_screen.dart';
 import 'package:dp/screens/library_screen.dart';
 import 'package:dp/styles.dart';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:shimmer/shimmer.dart';
 import 'dart:convert';
+import 'package:share_plus/share_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:http/http.dart' as http;
+import 'dart:io';
 
 class HomePageContent extends StatefulWidget {
   final String languageCode;
@@ -23,37 +28,90 @@ class _HomePageContentState extends State<HomePageContent> {
 
   List<Game> _parole = [];
   List<Game> _releve = [];
-  late Game _duJour;
+  Game? _duJour; // Made nullable to handle uninitialized state
 
   bool _isLoading = true;
   bool _hasError = false;
 
+  final String _cohereApiKey =
+      'ASdSwZWbtUR73VdkdtuLilusuwbtJjsb5V17KdRL'; // Replace with your actual API key
+
   @override
   void initState() {
     super.initState();
-    _initializeStaticGameData();
+    _fetchDailyThought();
     _fetchData();
   }
 
+  Future<void> _fetchDailyThought() async {
+    final String prompt = widget.languageCode == 'en'
+        ? "Provide an uplifting title, a Christian motivational message to start the day well, accompanied by the original Bible verse, with its exact reference. Format it as follows: 'Title\nBible Verse\nMessage'."
+        : "Propose un titre édifiant, un message de motivation chrétienne pour bien commencer la journée, accompagné du verset biblique d’origine, avec sa référence exacte.. Formatez-le comme suit : 'Titre\nVerset biblique\nMessage'.";
+
+    try {
+      final response = await http.post(
+        Uri.parse('https://api.cohere.ai/v1/generate'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $_cohereApiKey',
+        },
+        body: jsonEncode({
+          'prompt': prompt,
+          'max_tokens': 200,
+          'temperature': 0.8,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final generatedText = data['generations'][0]['text'] as String;
+        final lines = generatedText.split('\n');
+
+        if (lines.length >= 3) {
+          setState(() {
+            _duJour = Game(
+              titles: {widget.languageCode: lines[0]},
+              subtitles: {widget.languageCode: lines[1]}, // Bible verse
+              descriptions: {widget.languageCode: lines[2]}, // Message
+              imagePath:
+                  'https://images.pexels.com/photos/3759660/pexels-photo-3759660.jpeg',
+            );
+          });
+        } else {
+          throw Exception('Cohere API response format is incorrect.');
+        }
+      } else {
+        throw Exception(
+            'Failed to load daily thought from Cohere API: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching daily thought: $e');
+      // Fallback to static data in case of error
+      _initializeStaticGameData();
+    }
+  }
+
   void _initializeStaticGameData() {
-    _duJour = Game(
-      titles: {
-        'en': 'Thought of the Day',
-        'fr': 'Pensée du Jour',
-      },
-      subtitles: {
-        'en': 'Explore a magical world!',
-        'fr': 'Explorez un monde magique !',
-      },
-      descriptions: {
-        'en':
-            'In the broad sense of the word, thought is a psychic activity, conscious as a whole, which covers the processes by which the synthesis of perceptions coming from the senses is elaborated.',
-        'fr':
-            'Au sens large du terme, la pensée est une activité psychique, consciente dans son ensemble, qui recouvre les processus par lesquels sont élaborées, en réponse aux perceptions venues des sens, la synthèse des ...',
-      },
-      imagePath:
-          'https://images.pexels.com/photos/3759660/pexels-photo-3759660.jpeg',
-    );
+    setState(() {
+      _duJour = Game(
+        titles: {
+          'en': 'Thought of the Day',
+          'fr': 'Pensée du Jour',
+        },
+        subtitles: {
+          'en': 'John 3:16 - For God so loved the world...',
+          'fr': 'Jean 3:16 - Car Dieu a tant aimé le monde...',
+        },
+        descriptions: {
+          'en':
+              'In the broad sense of the word, thought is a psychic activity, conscious as a whole, which covers the processes by which the synthesis of perceptions coming from the senses is elaborated.',
+          'fr':
+              'Au sens large du terme, la pensée est une activité psychique, consciente dans son ensemble, qui recouvre les processus par lesquels sont élaborées, en réponse aux perceptions venues des sens, la synthèse des ...',
+        },
+        imagePath:
+            'https://images.pexels.com/photos/3759660/pexels-photo-3759660.jpeg',
+      );
+    });
   }
 
   Future<void> _fetchData() async {
@@ -63,8 +121,8 @@ class _HomePageContentState extends State<HomePageContent> {
     });
 
     try {
-      const paroleUrl = 'http://192.168.1.72/divine/parole_games.php';
-      const releveUrl = 'http://192.168.1.72/divine/releve_games.php';
+      const paroleUrl = 'https://winnercompany.net/divine/parole_games.php';
+      const releveUrl = 'https://winnercompany.net/divine/releve_games.php';
 
       final responses = await Future.wait([
         http.get(Uri.parse(paroleUrl)),
@@ -128,6 +186,7 @@ class _HomePageContentState extends State<HomePageContent> {
           : 'Impossible de charger le contenu. Veuillez vérifier votre connexion et réessayer.',
       'retryButton': currentLocaleCode == 'en' ? 'Try Again' : 'Réessayer',
       'releveTitle': currentLocaleCode == 'en' ? 'Get up' : 'Relève toi',
+      'close': currentLocaleCode == 'en' ? 'Close' : 'Fermer',
     };
 
     final List<Widget> widgetOptions = <Widget>[
@@ -215,215 +274,247 @@ class _HomePageContentState extends State<HomePageContent> {
       color: Colors.white,
       backgroundColor: Colors.green,
       child: SingleChildScrollView(
-        child: Container(
-          color: Colors.black87,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(25.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      localizedTexts['gameOfTheWeek']!,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10.0),
-                          child: Image.network(
-                            _duJour.imagePath,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return _buildImageErrorPlaceholder(
-                                  height: 200, isMain: true);
-                            },
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 10,
-                          right: 10,
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white,
-                            ),
-                            child: IconButton(
-                              icon: const Icon(Icons.play_arrow,
-                                  color: Colors.black),
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => GameDetailsScreen(
-                                      game: _duJour,
-                                      languageCode: currentLocaleCode,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 20,
-                          left: 20,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _duJour.getLocalizedTitle(currentLocaleCode),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                _duJour.getLocalizedSubtitle(currentLocaleCode),
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+        child: GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => GameDetailsScreen(
+                  game: _duJour!,
+                  languageCode: currentLocaleCode,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(25.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      localizedTexts['continuePlaying']!,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    _buildParoleContent(localizedTexts, currentLocaleCode),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      localizedTexts['playMobileGamesOnPC']!,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8.0),
-                          child: Image.network(
-                            'https://images.pexels.com/photos/3394657/pexels-photo-3394657.jpeg',
-                            height: 250,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return _buildImageErrorPlaceholder(
-                                  height: 250, isMain: true);
-                            },
-                          ),
+            );
+          },
+          child: Container(
+            color: Colors.black87,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(25.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        localizedTexts['gameOfTheWeek']!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
                         ),
-                        Positioned.fill(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8.0),
-                              color: Colors.black.withOpacity(0.4),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                      ),
+                      const SizedBox(height: 10),
+                      _duJour == null
+                          ? _buildShimmer(isParole: false)
+                          : Stack(
+                              alignment: Alignment.bottomRight,
                               children: [
-                                Text(
-                                  localizedTexts['learnMore']!,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10.0),
+                                  child: Image.network(
+                                    _duJour!.imagePath,
+                                    width: double.infinity,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return _buildImageErrorPlaceholder(
+                                          height: 200, isMain: true);
+                                    },
                                   ),
                                 ),
-                                const SizedBox(height: 6),
-                                ElevatedButton(
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            DreamInterpreterPage(
-                                          languageCode: widget.languageCode,
+                                Stack(
+                                  alignment: Alignment.bottomRight,
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(10.0),
+                                      child: Image.network(
+                                        _duJour!.imagePath,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                        errorBuilder:
+                                            (context, error, stackTrace) {
+                                          return _buildImageErrorPlaceholder(
+                                              height: 200, isMain: true);
+                                        },
+                                      ),
+                                    ),
+                                    Positioned(
+                                      bottom:
+                                          15, // Adjusted bottom padding for better visual
+                                      left: 15, // Adjusted left padding
+                                      right:
+                                          15, // Added right padding to constrain background width
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                              8.0), // Optional: round the background edges
+                                          color: Colors.black.withOpacity(
+                                              0.5), // Semi-transparent black background
+                                        ),
+                                        padding: const EdgeInsets.all(
+                                            10.0), // Padding around the text within the background
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisSize: MainAxisSize
+                                              .min, // Ensure background fits text content
+                                          children: [
+                                            Text(
+                                              _duJour!.getLocalizedTitle(
+                                                  currentLocaleCode),
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 5),
+                                            Text(
+                                              _duJour!.getLocalizedSubtitle(
+                                                  currentLocaleCode),
+                                              style: const TextStyle(
+                                                color: Colors.white70,
+                                                fontSize: 14,
+                                              ),
+                                              maxLines: 2,
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                    );
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 8),
-                                    backgroundColor: Colors.green,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
                                     ),
-                                  ),
-                                  child: Text(
-                                    localizedTexts['learnMore']!,
-                                    style: const TextStyle(
-                                        fontSize: 13, color: Colors.white),
-                                  ),
+                                  ],
                                 )
                               ],
                             ),
-                          ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(25.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        localizedTexts['continuePlaying']!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(25.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      localizedTexts['releveTitle']!,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    _buildReleveContent(localizedTexts),
-                  ],
+                      const SizedBox(height: 10),
+                      _buildParoleContent(localizedTexts, currentLocaleCode),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        localizedTexts['playMobileGamesOnPC']!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8.0),
+                            child: Image.network(
+                              'https://img.freepik.com/photos-premium/reve-lettres-brillantes-dans-main-lumiere-frappant-visage-generatif-ai-art_62484-16606.jpg?semt=ais_hybrid&w=740&q=80',
+                              height: 250,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return _buildImageErrorPlaceholder(
+                                    height: 250, isMain: true);
+                              },
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8.0),
+                                color: Colors.black.withOpacity(0.4),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 100),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    // Text(
+                                    //   localizedTexts['learnMore']!,
+                                    //   style: const TextStyle(
+                                    //     color: Colors.white,
+                                    //     fontSize: 14,
+                                    //     fontWeight: FontWeight.bold,
+                                    //   ),
+                                    // ),
+                                    const SizedBox(height: 6),
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                DreamInterpreterPage(
+                                              languageCode: widget.languageCode,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 16, vertical: 8),
+                                        backgroundColor: Colors.green,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        localizedTexts['learnMore']!,
+                                        style: const TextStyle(
+                                            fontSize: 13, color: Colors.white),
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                //releve section
+                // Padding(
+                //   padding: const EdgeInsets.all(25.0),
+                //   child: Column(
+                //     crossAxisAlignment: CrossAxisAlignment.start,
+                //     children: [
+                //       Text(
+                //         localizedTexts['releveTitle']!,
+                //         style: const TextStyle(
+                //           color: Colors.white,
+                //           fontSize: 22,
+                //           fontWeight: FontWeight.bold,
+                //         ),
+                //       ),
+                //       const SizedBox(height: 10),
+                //       _buildReleveContent(localizedTexts),
+                //     ],
+                //   ),
+                // ),
+              ],
+            ),
           ),
         ),
       ),
@@ -500,8 +591,7 @@ class _HomePageContentState extends State<HomePageContent> {
               icon: const Icon(Icons.refresh, color: Colors.white),
               label: Text(localizedTexts['retryButton']!,
                   style: const TextStyle(color: Colors.white)),
-              style:
-                  ElevatedButton.styleFrom(backgroundColor: Colors.green),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
             ),
           ],
         ),
@@ -531,89 +621,58 @@ class _HomePageContentState extends State<HomePageContent> {
                 },
               ),
             )
-          : GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 15,
-                mainAxisSpacing: 15,
-                childAspectRatio: 0.8,
+          : Container(
+              height: 200,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: Colors.grey[850],
               ),
-              itemCount: 4,
-              itemBuilder: (context, index) {
-                return Container(
-                  height: 200,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.grey[850],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ClipRRect(
-                        borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(10)),
-                        child: Container(
-                          height: 170,
-                          width: double.infinity,
-                          color: Colors.grey,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Container(
-                          width: double.infinity,
-                          height: 16,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
             ),
     );
   }
 
   // --- WIDGETS D'AFFICHAGE DU CONTENU ---
-  Widget _buildParoleGameItem(Game game, String currentLocaleCode) {
+  Widget _buildParoleGameItem(Game game, String languageCode) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => GameDetailsScreen(
-              game: game,
-              languageCode: currentLocaleCode,
-            ),
-          ),
-        );
+        _showGameDialog(context, game);
       },
       child: Container(
         width: 150,
         margin: const EdgeInsets.only(right: 15),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          image: DecorationImage(
-            image: NetworkImage(game.imagePath),
-            fit: BoxFit.cover,
-            onError: (exception, stackTrace) {
-              // Gérer l'erreur de chargement d'image
-            },
-          ),
         ),
-        child: Align(
-          alignment: Alignment.bottomLeft,
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Text(
-              game.getLocalizedTitle(currentLocaleCode),
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.network(
+                game.imagePath,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Image.asset(
+                    'assets/logo.png',
+                    fit: BoxFit.contain,
+                  );
+                },
               ),
-            ),
+              Align(
+                alignment: Alignment.bottomLeft,
+                child: Container(
+                  padding: const EdgeInsets.all(8.0),
+                  color: Colors.black54,
+                  child: Text(
+                    game.getLocalizedTitle(languageCode),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -667,27 +726,47 @@ class _HomePageContentState extends State<HomePageContent> {
 
   Widget _buildImageErrorPlaceholder({double? height, bool isMain = false}) {
     return Container(
-      height: height,
-      color: isMain ? Colors.black45 : Colors.grey[900],
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error, color: Colors.red, size: 50),
-            const SizedBox(height: 10),
-            Text(
-              "Image non disponible",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: Colors.white70.withOpacity(isMain ? 0.9 : 0.7)),
-            ),
-          ],
-        ),
+      color: Colors.black,
+      child: Image.asset(
+        'assets/logo.png',
+        height: 55,
       ),
     );
   }
+// Assurez-vous d'importer le package en haut de votre fichier
 
   void _showGameDialog(BuildContext context, Game game) {
+    // Nouvelle fonction asynchrone pour télécharger et partager l'image et le texte
+    Future<void> _shareContent() async {
+      final String title = game.getLocalizedTitle(widget.languageCode);
+      final String subtitle = game.getLocalizedSubtitle(widget.languageCode);
+      final String description =
+          game.getLocalizedDescription(widget.languageCode);
+
+      // Contenu textuel à partager
+      final String contentToShare = '$title\n\n$subtitle\n\n$description';
+
+      try {
+        // 1. Télécharger l'image depuis l'URL
+        final response = await http.get(Uri.parse(game.imagePath));
+        final documentDirectory = await getApplicationDocumentsDirectory();
+
+        // 2. Créer un fichier temporaire
+        final imagePath =
+            await File('${documentDirectory.path}/image.jpg').create();
+
+        // 3. Écrire les données de l'image dans le fichier
+        await imagePath.writeAsBytes(response.bodyBytes);
+
+        // 4. Partager le texte et le fichier image
+        await Share.shareXFiles([XFile(imagePath.path)], text: contentToShare);
+      } catch (e) {
+        // En cas d'erreur de téléchargement ou de partage, on ne partage que le texte
+        await Share.share(contentToShare);
+        print('Erreur lors du partage avec l\'image: $e');
+      }
+    }
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -744,17 +823,25 @@ class _HomePageContentState extends State<HomePageContent> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: Text(
-                            widget.languageCode == 'en' ? 'Close' : 'Fermer',
-                            style: const TextStyle(color: Colors.green),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // Bouton de partage
+                          IconButton(
+                            icon: const Icon(Icons.share, color: Colors.green),
+                            onPressed: _shareContent,
                           ),
-                        ),
+                          // Bouton de fermeture
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            child: Text(
+                              widget.languageCode == 'en' ? 'Close' : 'Fermer',
+                              style: const TextStyle(color: Colors.green),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

@@ -79,10 +79,8 @@ class _GameDetailsScreenState extends State<GameDetailsScreen> {
     return Scaffold(
       backgroundColor: backgrnd,
       appBar: AppBar(
-        title: Text(
-          widget.game.getLocalizedTitle(widget.languageCode),
-          style: const TextStyle(color: Colors.white),
-        ),
+        centerTitle: true,
+   title: Image.asset('assets/logo.png',height: 55,),
         backgroundColor: Colors.black,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
